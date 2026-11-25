@@ -155,6 +155,9 @@ class EncounterSimulator:
                     # the nominal plan is the ownship's intent until a recovery is flown
                     own_plan=None if recovering else own_nominal_trajectory,
                     plan_index=i,
+                    intr_track=intr_trajectory,
+                    intr_index=i,
+                    track_dt=dt,
                 )
             else:
                 verdict = MonitorVerdict(timestamp=t, is_safe=True, trigger_fallback=False)

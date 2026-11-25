@@ -5,23 +5,56 @@ proposes a recovery, does the pilot have enough time to approve or refuse it?
 This study measures, over random encounters in the traffic pattern of an
 uncontrolled airport, the time between the alert and the last command that
 still keeps well clear, compares it with the time a pilot needs, and shows how
-that time depends on the design of the alert.
+that time depends on the design of the alert, including a learned prediction
+of the crewed traffic, and what each design costs in nuisance alerts.
 
 ## Reproduce
 
 From the repository root:
 
 ```bash
-python studies/human-control-window/run_study.py                 # full study, N = 1000 (~15 min on 20 cores)
+python studies/human-control-window/train_predictor.py           # learned intruder predictor (~30 min)
+python studies/human-control-window/run_study.py                 # full study, N = 1000 (~30 min on 20 cores)
 python studies/human-control-window/run_study.py --n 50          # quick check, prints only
 python studies/human-control-window/run_study.py --figure-only   # redraw the figures from results/
+python studies/human-control-window/run_study.py --nuisance-only # recompute only the nuisance alerts
 python -m pytest studies/human-control-window                    # checks the committed numbers (~30 s)
 ```
+
+Robustness checks (after the main run):
+
+```bash
+python studies/human-control-window/train_predictor.py --replica 1   # predictor with other seeds
+python studies/human-control-window/train_predictor.py --replica 2
+python studies/human-control-window/robustness.py                    # seeds, known intent, gains, proposed maneuver, largest W_req
+HCW_SEED=3026 HCW_PATTERN_WIDTH_NM=1.0 HCW_DESIGNS=H45,I45,L45,O45 \
+  python studies/human-control-window/run_study.py --n 500 --tag shift_w1.0 --tag-nuisance 1000   # wider pattern, new encounters
+HCW_SEED=2026 HCW_PATTERN_WIDTH_NM=1.0 HCW_DESIGNS=H45,I45,L45,O45 \
+  python studies/human-control-window/run_study.py --n 500 --tag shift_w1.0_s2026                  # wider pattern, first sample
+python studies/human-control-window/shift_summary.py                 # both samples and pooled
+```
+
+`HCW_DESIGNS` selects the alert designs (default `H45,H30,I45,L45`),
+`HCW_PATTERN_WIDTH_NM` the distance of the downwind leg from the runway
+(default 0.75 NM) and `HCW_SEED` the random seed (default 2026, nuisance
+sample seed + 1). With `--tag`, the run writes `results/<tag>_results.txt`
+and `results/<tag>_encounters.csv` and leaves the main results and figures
+untouched; `--tag-nuisance N` adds a nuisance-alert sample of N encounters.
+Other seeds are meant only for tagged runs, since the tests replay the main
+sample from seed 2026.
 
 | Output | Content |
 |---|---|
 | `results/control_window_results.txt` | every number quoted from this study |
 | `results/encounters.csv` | one row per accepted encounter |
+| `results/nuisance.csv` | one row per encounter that keeps well clear (nuisance alerts) |
+| `results/intruder_mlp.npz` | weights of the learned intruder predictor |
+| `results/predictor_results.txt` | training set and prediction errors of the predictor |
+| `results/intruder_mlp_s{1,2}.npz`, `results/predictor_results_s{1,2}.txt` | the same predictor trained with other seeds |
+| `results/robustness_results.txt`, `robustness.csv`, `robustness_nuisance.csv` | robustness checks on the same encounters |
+| `results/shift_w1.0_results.txt`, `shift_w1.0_encounters.csv` | 500 new encounters (seed 3026) and 1000 nuisance encounters at an airfield with a 1.0 NM pattern |
+| `results/shift_w1.0_s2026_results.txt`, `shift_w1.0_s2026_encounters.csv` | 500 encounters at the same airfield from seed 2026 |
+| `results/shift_summary.txt` | both shifted samples and their pool: shares, largest passing `W_req`, mean window differences |
 | `figures/fig_control_window.pdf` | (a) one encounter under two alert designs; (b) share of encounters with `W_avail >= W_req`; (c) the same at 10.5 s by closing speed, with 95% intervals |
 | `figures/fig_control_map.pdf` | where control is real or nominal: ownship position at the loss of well clear, for the straight-line and flight-plan alerts |
 
@@ -45,10 +78,26 @@ python -m pytest studies/human-control-window                    # checks the co
 | `H45` (main) | 45 s | current velocity | current velocity |
 | `H30` | 30 s | current velocity | current velocity |
 | `I45` | 45 s | its own planned trajectory (`MonitorConfig.own_intent`) | current velocity |
+| `L45` | 45 s | its own planned trajectory | learned model from its last 10 s of track (`MonitorConfig.intr_predictor`) |
+| `L45b`, `L45c` | 45 s | its own planned trajectory | the learned model trained with other seeds |
+| `O45` | 45 s | its own planned trajectory | its true future track (`KnownIntentPredictor`), an upper bound no real system reaches |
 
 45 s is the minimum average time of the DO-365A terminal warning alert and
 30 s its late threshold (Jack and Kc, DASC 2020, Table 2). The ownship knows
-its own plan; the crewed intruder's intent is unknown to it.
+its own plan; the crewed intruder's intent is unknown to it, so L45 learns to
+predict it. The predictor (`teras.predictors.MLPTrajectoryPredictor`, numpy
+only) is trained by `train_predictor.py` on intruder tracks from the same
+traffic model with other seeds (7 for training, 8 for testing), so it is a
+best case for a learned predictor.
+
+## Nuisance alerts
+
+A second sample (seed 2027) keeps encounters that do not lose well clear
+without action and in which the intruder is detected at some point. An alert
+in such an encounter is a nuisance alert; the results give its rate for each
+design, overall, by closest approach (below 3000 ft, 3000 ft to 1 NM, beyond
+1 NM) and for alerts lasting at least 3 s, with exact McNemar tests between
+designs. The monitor is sampled every 0.5 s while the intruder is detected.
 
 ## Sampling
 

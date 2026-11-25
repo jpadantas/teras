@@ -1,0 +1,25 @@
+[Shifted airfield] pattern width 1.0 NM, W_req = 10.5 s, alpha = 0.05
+  [seed 3026] N = 500
+     H45: 437/500 = 87.4% (95% CI 84.2-90.0%); largest passing W_req 0.0 s / 0.0 s (lower bound)
+     I45: 477/500 = 95.4% (95% CI 93.2-96.9%); largest passing W_req 15.0 s / 0.0 s (lower bound)
+     L45: 488/500 = 97.6% (95% CI 95.9-98.6%); largest passing W_req 17.5 s / 12.0 s (lower bound)
+     O45: 497/500 = 99.4% (95% CI 98.3-99.8%); largest passing W_req 29.0 s / 25.5 s (lower bound)
+     I45 - H45: mean +8.7 s, pattern traffic +4.4 s
+     L45 - I45: mean -0.1 s, pattern traffic +0.5 s
+     O45 - L45: mean +1.7 s, pattern traffic +5.1 s
+  [seed 2026] N = 500
+     H45: 434/500 = 86.8% (95% CI 83.6-89.5%); largest passing W_req 0.0 s / 0.0 s (lower bound)
+     I45: 468/500 = 93.6% (95% CI 91.1-95.4%); largest passing W_req 0.0 s / 0.0 s (lower bound)
+     L45: 483/500 = 96.6% (95% CI 94.6-97.9%); largest passing W_req 17.0 s / 8.5 s (lower bound)
+     O45: 498/500 = 99.6% (95% CI 98.6-99.9%); largest passing W_req 30.0 s / 28.5 s (lower bound)
+     I45 - H45: mean +8.9 s, pattern traffic +4.9 s
+     L45 - I45: mean +0.3 s, pattern traffic +1.9 s
+     O45 - L45: mean +2.0 s, pattern traffic +5.7 s
+  [pooled] N = 1000
+     H45: 871/1000 = 87.1% (95% CI 84.9-89.0%); largest passing W_req 0.0 s / 0.0 s (lower bound)
+     I45: 945/1000 = 94.5% (95% CI 92.9-95.8%); largest passing W_req 3.0 s / 0.0 s (lower bound)
+     L45: 971/1000 = 97.1% (95% CI 95.9-98.0%); largest passing W_req 17.0 s / 13.5 s (lower bound)
+     O45: 995/1000 = 99.5% (95% CI 98.8-99.8%); largest passing W_req 29.5 s / 28.5 s (lower bound)
+     I45 - H45: mean +8.8 s, pattern traffic +4.6 s
+     L45 - I45: mean +0.1 s, pattern traffic +1.2 s
+     O45 - L45: mean +1.8 s, pattern traffic +5.4 s

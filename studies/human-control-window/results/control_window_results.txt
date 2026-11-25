@@ -1,27 +1,48 @@
 [Human control window] Monte Carlo, DO-365 terminal well clear
-  seed 2026; 8000 geometries sampled; 1212 lose well clear without action; rejected: 50 near the ground, 107 inside well clear and 53 alerted from t = 0 even when started 90 s earlier, 2 other; accepted N = 1000 (266 started earlier to observe the onsets)
-  intruders: pattern 291, straight-in 395, crossing 314
-  [H45] alert 45 s ahead: no alert before the loss of well clear in 0/1000; some recovery still works at the alert: 932/1000
-     W_avail median 17.2 s, IQR 10.1-32.6 s; T_rec median 7.6 s
-     W_avail >= 10.5 s (reference W_req): 73.6% (95% CI 70.8-76.2%)
-     sensitivity: 5 s -> 88.6%, 10 s -> 75.5%, 15 s -> 55.8%, 20 s -> 44.5%, 25 s -> 39.3%
-     extra W_req near 10.5 s (e.g. link latency): +1 s -> 70.7%, +2 s -> 66.8%
-     by closing speed at the alert (W_req = 10.5 s): 0-50 kt: 65.7% of 251; 50-100 kt: 75.8% of 62; 100-150 kt: 71.6% of 408; >= 150 kt: 83.2% of 279
-     by intruder type: pattern 69.1%, straight-in 68.1%, crossing 84.7%
-  [H30] alert 30 s ahead: no alert before the loss of well clear in 0/1000; some recovery still works at the alert: 932/1000
+  seed 2026; 8000 geometries sampled; 1214 lose well clear without action; rejected: 50 near the ground, 107 inside well clear and 55 alerted from t = 0 even when started 90 s earlier, 2 other; accepted N = 1000 (269 started earlier to observe the onsets)
+  intruders: pattern 290, straight-in 395, crossing 315
+  [H45] straight-line alert: no alert before the loss of well clear in 0/1000; some recovery still works at the alert: 931/1000
+     W_avail median 17.2 s, IQR 10.0-32.3 s; T_rec median 7.6 s
+     W_avail >= 10.5 s (reference W_req): 73.5% (95% CI 70.7-76.1%)
+     sensitivity: 5 s -> 88.5%, 10 s -> 75.4%, 15 s -> 55.7%, 20 s -> 44.4%, 25 s -> 39.2%
+     extra W_req near 10.5 s (e.g. link latency): +1 s -> 70.6%, +2 s -> 66.7%
+     by closing speed at the alert (W_req = 10.5 s): 0-50 kt: 65.3% of 251; 50-100 kt: 75.8% of 62; 100-150 kt: 71.6% of 408; >= 150 kt: 83.2% of 279
+     by intruder type: pattern 68.6%, straight-in 68.1%, crossing 84.8%
+  [H30] straight-line alert, 30 s: no alert before the loss of well clear in 0/1000; some recovery still works at the alert: 931/1000
      W_avail median 15.5 s, IQR 10.0-20.5 s; T_rec median 7.6 s
-     W_avail >= 10.5 s (reference W_req): 73.2% (95% CI 70.4-75.9%)
-     sensitivity: 5 s -> 88.5%, 10 s -> 75.1%, 15 s -> 53.6%, 20 s -> 28.1%, 25 s -> 10.9%
-     extra W_req near 10.5 s (e.g. link latency): +1 s -> 70.1%, +2 s -> 65.7%
-     by closing speed at the alert (W_req = 10.5 s): 0-50 kt: 65.1% of 249; 50-100 kt: 73.4% of 64; 100-150 kt: 71.5% of 411; >= 150 kt: 83.0% of 276
-     by intruder type: pattern 68.0%, straight-in 68.1%, crossing 84.4%
-  [I45] 45 s, own flight plan: no alert before the loss of well clear in 0/1000; some recovery still works at the alert: 949/1000
+     W_avail >= 10.5 s (reference W_req): 73.1% (95% CI 70.3-75.8%)
+     sensitivity: 5 s -> 88.4%, 10 s -> 75.0%, 15 s -> 53.5%, 20 s -> 28.0%, 25 s -> 10.8%
+     extra W_req near 10.5 s (e.g. link latency): +1 s -> 70.0%, +2 s -> 65.6%
+     by closing speed at the alert (W_req = 10.5 s): 0-50 kt: 64.7% of 249; 50-100 kt: 73.4% of 64; 100-150 kt: 71.5% of 411; >= 150 kt: 83.0% of 276
+     by intruder type: pattern 67.6%, straight-in 68.1%, crossing 84.4%
+  [I45] flight-plan alert: no alert before the loss of well clear in 0/1000; some recovery still works at the alert: 949/1000
      W_avail median 37.1 s, IQR 32.3-39.2 s; T_rec median 7.6 s
      W_avail >= 10.5 s (reference W_req): 93.6% (95% CI 91.9-95.0%)
      sensitivity: 5 s -> 93.9%, 10 s -> 93.6%, 15 s -> 93.3%, 20 s -> 92.8%, 25 s -> 90.6%
      extra W_req near 10.5 s (e.g. link latency): +1 s -> 93.5%, +2 s -> 93.5%
      by closing speed at the alert (W_req = 10.5 s): 0-50 kt: 76.2% of 248; 50-100 kt: 95.8% of 48; 100-150 kt: 99.2% of 250; >= 150 kt: 99.8% of 451
-     by intruder type: pattern 79.4%, straight-in 100.0%, crossing 98.7%
-  H30 vs H45 at W_req = 10.5 s: 0 encounters gain meaningful control, 4 lose it
-  I45 vs H45 at W_req = 10.5 s: 200 encounters gain meaningful control, 0 lose it
+     by intruder type: pattern 79.3%, straight-in 100.0%, crossing 98.7%
+  [L45] flight plan + learned model: no alert before the loss of well clear in 0/1000; some recovery still works at the alert: 999/1000
+     W_avail median 37.2 s, IQR 34.1-39.3 s; T_rec median 7.7 s
+     W_avail >= 10.5 s (reference W_req): 99.5% (95% CI 98.8-99.8%)
+     sensitivity: 5 s -> 99.6%, 10 s -> 99.5%, 15 s -> 99.3%, 20 s -> 99.2%, 25 s -> 96.2%
+     extra W_req near 10.5 s (e.g. link latency): +1 s -> 99.4%, +2 s -> 99.4%
+     by closing speed at the alert (W_req = 10.5 s): 0-50 kt: 99.2% of 245; 50-100 kt: 98.0% of 50; 100-150 kt: 99.6% of 250; >= 150 kt: 99.8% of 451
+     by intruder type: pattern 99.7%, straight-in 100.0%, crossing 98.7%
+  H30 vs H45 at W_req = 10.5 s: 0 encounters gain meaningful control, 4 lose it (exact McNemar p = 1.2e-01)
+  I45 vs H45 at W_req = 10.5 s: 201 encounters gain meaningful control, 0 lose it (exact McNemar p = 6.2e-61)
+  L45 vs H45 at W_req = 10.5 s: 261 encounters gain meaningful control, 1 lose it (exact McNemar p = 7.1e-77)
+  L45 vs I45 at W_req = 10.5 s: 60 encounters gain meaningful control, 1 lose it (exact McNemar p = 5.4e-17)
   figure example: encounter 40 (pattern), loss of well clear at 72.7 s; alert at 58.3 s (straight line) and 27.7 s (own flight plan); last useful command at 64.5 s and 64.5 s
+  [nuisance alerts] seed 2027; 2050 geometries sampled; N = 1000 keep well clear with the intruder detected (937 come within 1 NM); closest approach < 3000 ft in 264, 3000 ft-1 NM in 673, beyond 1 NM in 63; monitor sampled every 0.5 s
+     H45: alert in 8.9% (95% CI 7.3-10.8%); within 1 NM 9.3%, beyond 1 NM 3.2%
+        lasting >= 3 s: 8.7% (95% CI 7.1-10.6%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 17.8%, 5.9%, 3.2%
+     H30: alert in 5.7% (95% CI 4.4-7.3%); within 1 NM 6.1%, beyond 1 NM 0.0%
+        lasting >= 3 s: 5.3% (95% CI 4.1-6.9%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 14.4%, 2.8%, 0.0%
+     I45: alert in 1.9% (95% CI 1.2-2.9%); within 1 NM 2.0%, beyond 1 NM 0.0%
+        lasting >= 3 s: 1.7% (95% CI 1.1-2.7%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 7.2%, 0.0%, 0.0%
+     L45: alert in 2.2% (95% CI 1.5-3.3%); within 1 NM 2.3%, beyond 1 NM 0.0%
+        lasting >= 3 s: 2.1% (95% CI 1.4-3.2%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 8.3%, 0.0%, 0.0%
+     H30 vs H45: 0 encounters alert only with H30, 32 only with H45 (exact McNemar p = 4.7e-10)
+     L45 vs I45: 3 encounters alert only with L45, 0 only with I45 (exact McNemar p = 2.5e-01)
+     I45 vs H45: 0 encounters alert only with I45, 70 only with H45 (exact McNemar p = 1.7e-21)

@@ -1,0 +1,34 @@
+[Robustness] same 1000 accepted encounters as run_study.py; W_req = 10.5 s unless stated
+  H45 (straight-line alert): 73.5% (95% CI 70.7-76.1%), pattern 68.6%, median W_avail 17.2 s, no window 6.9%
+  I45 (flight-plan alert): 93.6% (95% CI 91.9-95.0%), pattern 79.3%, median W_avail 37.1 s, no window 5.1%
+  L45 (flight plan + learned model): 99.5% (95% CI 98.8-99.8%), pattern 99.7%, median W_avail 37.2 s, no window 0.1%
+  L45b (learned model, seed 1): 99.5% (95% CI 98.8-99.8%), pattern 99.7%, median W_avail 37.2 s, no window 0.3%, alert on at the start in 5
+  L45c (learned model, seed 2): 99.5% (95% CI 98.8-99.8%), pattern 100.0%, median W_avail 37.2 s, no window 0.2%, alert on at the start in 10
+  O45 (flight plan + known intent): 99.5% (95% CI 98.8-99.8%), pattern 99.7%, median W_avail 37.3 s, no window 0.3%, alert on at the start in 0
+  learned predictor over three training seeds: 99.5%, 99.5%, 99.5% (mean 99.5%, range 0.0 points)
+  window gain in seconds (same encounters):
+     I45 - H45: mean +13.4 s, median over encounters that change +24.6 s (589 change, 571 gain, 18 lose); pattern traffic mean +7.5 s
+     L45 - I45: mean +1.8 s, median over encounters that change -0.1 s (835 change, 278 gain, 557 lose); pattern traffic mean +6.8 s
+     O45 - L45: mean +0.5 s, median over encounters that change +0.1 s (835 change, 603 gain, 232 lose); pattern traffic mean +1.1 s
+  proposed maneuver only (breakout), against the best of three chosen with hindsight:
+     H45: 66.2% (95% CI 63.2-69.1%) against 73.5%, median W_avail 16.2 s against 17.2 s, no window 11.3%
+     I45: 91.8% (95% CI 89.9-93.3%) against 93.6%, median W_avail 35.6 s against 37.1 s, no window 7.2%
+     L45: 97.9% (95% CI 96.8-98.6%) against 99.5%, median W_avail 35.6 s against 37.2 s, no window 1.4%
+  largest W_req at which the design passes alpha = 0.05 (point estimate / lower 95% bound):
+     H45: 0.0 s / 0.0 s
+     H30: 0.0 s / 0.0 s
+     I45: 0.0 s / 0.0 s
+     L45: 25.5 s / 24.5 s
+     L45b: 26.0 s / 24.5 s
+     L45c: 26.0 s / 24.0 s
+     O45: 28.5 s / 26.5 s
+  [nuisance alerts, extra designs] seed 2027; 2050 geometries sampled; N = 1000 keep well clear with the intruder detected (937 come within 1 NM); closest approach < 3000 ft in 264, 3000 ft-1 NM in 673, beyond 1 NM in 63; monitor sampled every 0.5 s
+     L45: alert in 2.2% (95% CI 1.5-3.3%); within 1 NM 2.3%, beyond 1 NM 0.0%
+        lasting >= 3 s: 2.1% (95% CI 1.4-3.2%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 8.3%, 0.0%, 0.0%
+     L45b: alert in 2.2% (95% CI 1.5-3.3%); within 1 NM 2.3%, beyond 1 NM 0.0%
+        lasting >= 3 s: 2.1% (95% CI 1.4-3.2%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 8.3%, 0.0%, 0.0%
+     L45c: alert in 2.3% (95% CI 1.5-3.4%); within 1 NM 2.5%, beyond 1 NM 0.0%
+        lasting >= 3 s: 2.3% (95% CI 1.5-3.4%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 8.7%, 0.0%, 0.0%
+     O45: alert in 1.9% (95% CI 1.2-2.9%); within 1 NM 2.0%, beyond 1 NM 0.0%
+        lasting >= 3 s: 1.8% (95% CI 1.1-2.8%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 7.2%, 0.0%, 0.0%
+     O45 vs L45: 0 encounters alert only with O45, 3 only with L45 (exact McNemar p = 2.5e-01)

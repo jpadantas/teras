@@ -1,0 +1,8 @@
+[Learned intruder predictor] MLP 21-128-128-54 (tanh), numpy, Adam, 40 epochs
+  train: seed 17 (initialization seed 1), 4000 tracks, 420000 samples (one per second); test: seed 8, 1000 tracks, 105000 samples
+  input: current position and velocity, displacement from 2, 4, 6, 8, 10 s ago; output: displacement 2.5 to 45 s ahead
+  horizontal error on the test set, ADE over 2.5-45 s / FDE at 45 s (ft):
+     all         straight line    185 /    499   learned     28 /     57
+     pattern     straight line    585 /   1580   learned     35 /     72
+     straight-in straight line      0 /      0   learned     11 /     21
+     crossing    straight line      0 /      0   learned     37 /     78

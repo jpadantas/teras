@@ -35,6 +35,8 @@ class MonitorConfig:
     sensor_range_ft: float = 3.0 * NM_TO_FT  # traffic detection range (ft)
     odd_confidence_min: float = 0.85        # minimum detector confidence inside the envelope
     own_intent: bool = False     # project the ownship along its own plan, not its current velocity
+    intr_predictor: Optional[object] = None  # predicts the intruder from its track (teras.predictors);
+                                             # None = straight line along its current velocity
 
 
 @dataclass
@@ -66,8 +68,10 @@ class RuntimeSafetyMonitor:
     operator would see (``SimulationRecord.t_alert``).
 
     With ``own_intent`` the ownship is projected along its own planned
-    trajectory (``own_plan`` from ``plan_index`` on), which it knows; the
-    intruder is still projected along its current velocity.
+    trajectory (``own_plan`` from ``plan_index`` on), which it knows. The
+    intruder is projected along its current velocity, or with
+    ``intr_predictor`` from its track up to now (``intr_track`` up to
+    ``intr_index``).
     """
 
     def __init__(self, thresholds: WellClearThresholds, config: MonitorConfig = None):
@@ -92,11 +96,16 @@ class RuntimeSafetyMonitor:
         intr_detected: bool,
         own_plan: Optional[List[AircraftState]] = None,
         plan_index: int = 0,
+        intr_track: Optional[List[AircraftState]] = None,
+        intr_index: int = 0,
+        track_dt: float = 0.1,
     ) -> MonitorVerdict:
         """Project the encounter forward and return this cycle's verdict.
 
         ``own_plan[plan_index]`` is the planned state at time ``t``; it is used
-        only when ``config.own_intent`` is set.
+        only when ``config.own_intent`` is set. ``intr_track[intr_index]`` is
+        the intruder state at time ``t``, sampled every ``track_dt``; it is
+        used only when ``config.intr_predictor`` is set.
         """
         # Current well-clear status
         current_wc = evaluate_well_clear(
@@ -135,9 +144,14 @@ class RuntimeSafetyMonitor:
         projected_t_wc = None
         use_plan = self.config.own_intent and own_plan is not None and len(own_plan) > 1
         plan_dt = own_plan[1].timestamp - own_plan[0].timestamp if use_plan else 0.0
+        intr_pred = intr_vel_pred = None
+        if self.config.intr_predictor is not None and intr_track is not None:
+            times = dt * np.arange(1, n_proj + 1)
+            intr_pred = self.config.intr_predictor.predict(intr_track, intr_index, track_dt, times)
+            intr_vel_pred = np.gradient(np.vstack((intr_state.pos, intr_pred)), dt, axis=0)[1:]
 
-        # Projection: intruder along its current velocity; ownship along its
-        # current velocity, or along its own plan with ``own_intent``
+        # Projection: intruder along its current velocity, or by the predictor;
+        # ownship along its current velocity, or along its own plan with ``own_intent``
         for step in range(1, n_proj + 1):
             t_fut = step * dt
             if use_plan:
@@ -150,7 +164,10 @@ class RuntimeSafetyMonitor:
                     v_own_proj = last.vel
             else:
                 p_own_proj, v_own_proj = own_state.pos + own_state.vel * t_fut, own_state.vel
-            p_intr_proj = intr_state.pos + intr_state.vel * t_fut
+            if intr_pred is not None:
+                p_intr_proj, v_intr_proj = intr_pred[step - 1].copy(), intr_vel_pred[step - 1]
+            else:
+                p_intr_proj, v_intr_proj = intr_state.pos + intr_state.vel * t_fut, intr_state.vel
             p_own_proj[2] = max(0.0, p_own_proj[2])     # no projection below the ground
             p_intr_proj[2] = max(0.0, p_intr_proj[2])
 
@@ -158,7 +175,7 @@ class RuntimeSafetyMonitor:
                 p_own_proj,
                 v_own_proj,
                 p_intr_proj,
-                intr_state.vel,
+                v_intr_proj,
                 self.thresholds,
             )
 

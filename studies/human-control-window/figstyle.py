@@ -2,14 +2,14 @@
 Shared plotting style for the paper figures.
 
 Figures are drawn at their final printed width in a two-column layout
-(column = 3.5 in, page = 7.16 in), so text prints at 7-8 pt without
+(column = 3.25 in, page = 6.75 in), so text prints at 6.5-8 pt without
 rescaling in LaTeX. Colors carry the same meaning in every figure.
 """
 
 import matplotlib.pyplot as plt
 
-COL_W = 3.5      # column width (in)
-PAGE_W = 7.16    # full text width (in)
+COL_W = 3.25     # column width (in)
+PAGE_W = 6.75    # full text width (in)
 
 # Neutrals
 INK = "#000000"
@@ -27,6 +27,7 @@ ALERT_TINT = "#F6E1E0"
 TERM = "#3B8A78"       # DO-365 terminal-area volume (teal)
 TERM_TINT = "#DDEFEA"
 BLUES = ["#9CBCDB", "#5E8FC0", "#2B5C8A", "#173A5E"]  # ordered series, light to dark
+LEARN = "#7A5C99"      # learned prediction model (muted purple)
 
 
 def apply():

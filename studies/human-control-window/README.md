@@ -56,9 +56,11 @@ sample from seed 2026.
 | `results/shift_w1.0_s2026_results.txt`, `shift_w1.0_s2026_encounters.csv` | 500 encounters at the same airfield from seed 2026 |
 | `results/shift_summary.txt` | both shifted samples and their pool: shares, largest passing `W_req`, mean window differences |
 | `figures/fig_control_window.pdf` | (a) one encounter under two alert designs; (b) share of encounters with `W_avail >= W_req`; (c) the same at 10.5 s by closing speed, with 95% intervals |
-| `figures/fig_control_map.pdf` | where control is real or nominal: ownship position at the loss of well clear, for the straight-line and flight-plan alerts |
+| `figures/fig_control_map.pdf` | where control is real or nominal: ownship position at the loss of well clear, for the straight-line, flight-plan and learned alerts |
 
 `results/` is committed, so the numbers can be checked without running anything.
+Figure text is set by LaTeX (`text.usetex`), so drawing the figures needs a
+LaTeX installation; the PDFs then embed only Type-1 fonts.
 
 ## Quantities
 

@@ -660,9 +660,9 @@ def plot_map(rows, out_dir):
                 solid_capstyle="round")
         ax.plot([0, AIRFIELD.runway_length], [0, 0], color=fs.MID, lw=4, solid_capstyle="butt", zorder=1)
         ax.scatter(pos[ok, 0], pos[ok, 1], s=4, color=fs.TERM, alpha=0.55, lw=0, zorder=2,
-                   label=f"window long enough ({100 * ok.mean():.1f}%)")
+                   label=f"window long enough ({100 * ok.mean():.1f}{fs.PCT})")
         ax.scatter(pos[~ok, 0], pos[~ok, 1], s=7, marker="x", color=fs.ALERT, lw=0.6, zorder=3,
-                   label=f"window too short ({100 * (~ok).mean():.1f}%)")
+                   label=f"window too short ({100 * (~ok).mean():.1f}{fs.PCT})")
         ax.set_xlim(-8000, 9000)
         ax.set_ylim(-700, 5300)
         ax.set_aspect("equal", adjustable="box")

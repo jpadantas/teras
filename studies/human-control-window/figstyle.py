@@ -29,13 +29,17 @@ TERM_TINT = "#DDEFEA"
 BLUES = ["#9CBCDB", "#5E8FC0", "#2B5C8A", "#173A5E"]  # ordered series, light to dark
 LEARN = "#7A5C99"      # learned prediction model (muted purple)
 
+# Text is set by LaTeX so that the PDFs embed only Type-1 fonts (ICML rule).
+PCT = r"\%"            # percent sign inside figure text
+
 
 def apply():
     """Set matplotlib rcParams for all paper figures."""
     plt.rcParams.update({
+        "text.usetex": True,
+        "text.latex.preamble": r"\usepackage[T1]{fontenc}\usepackage{times}",
         "font.family": "serif",
-        "font.serif": ["Times New Roman", "DejaVu Serif"],
-        "mathtext.fontset": "stix",
+        "font.serif": ["Times"],
         "font.size": 8,
         "axes.labelsize": 8,
         "xtick.labelsize": 7,
@@ -55,7 +59,6 @@ def apply():
         "grid.color": "#E0E0E0",
         "grid.linewidth": 0.4,
         "savefig.dpi": 600,
-        "pdf.fonttype": 42,
     })
 
 

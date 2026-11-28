@@ -1,0 +1,4 @@
+[trajair_tracks.npz] 3000 of 3430 real tracks, 626097 samples (one per second), velocity averaged over 5 s
+  horizontal error, ADE over 2.5-45 s / FDE at 45 s (ft):
+     all                        n 626097   straight line   1000 /   2498   learned   1932 /   3903
+     below 1500 ft within 2 NM  n 371826   straight line   1133 /   2919   learned   1823 /   3702

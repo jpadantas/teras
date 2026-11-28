@@ -16,3 +16,6 @@ venv/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Real ADS-B tracks built by studies/human-control-window/trajair_tracks.py (large, regenerate from the datasets)
+studies/human-control-window/results/*_tracks.npz

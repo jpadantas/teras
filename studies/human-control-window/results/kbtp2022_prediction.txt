@@ -1,0 +1,4 @@
+[kbtp2022_tracks.npz] 3000 of 26508 real tracks, 571246 samples (one per second), velocity averaged over 5 s
+  horizontal error, ADE over 2.5-45 s / FDE at 45 s (ft):
+     all                        n 571246   straight line   1050 /   2569   learned   2061 /   4144
+     below 1500 ft within 2 NM  n 361790   straight line   1138 /   2874   learned   1834 /   3742

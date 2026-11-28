@@ -140,6 +140,12 @@ TERMINAL = WellClearThresholds.do365_terminal()
 # HCW_PATTERN_WIDTH_NM moves the downwind leg (default 0.75 NM), to test the learned predictor off its training airfield
 PATTERN_WIDTH_NM = float(os.environ.get("HCW_PATTERN_WIDTH_NM", "0.75"))
 AIRFIELD = AirfieldConfig(pattern_width=PATTERN_WIDTH_NM * NM_TO_FT)
+# HCW_INTRUDER=trajair replaces the synthetic intruder by real crewed tracks (trajair_tracks.py)
+REAL = os.environ.get("HCW_INTRUDER", "") == "trajair"
+if REAL:
+    import trajair_tracks  # noqa: E402
+    TRACKS = trajair_tracks.load_tracks()
+    TRACK_W = np.array([len(t) for t in TRACKS], float) / sum(len(t) for t in TRACKS)
 
 
 # ---------------------------------------------------------------------------
@@ -149,6 +155,12 @@ def sample_params(rng):
     """Draw one encounter: uncrewed ownship in the pattern, one crewed intruder."""
     p = {"own_leg": "downwind", "own_kt": float(rng.uniform(70, 90)),
          "own_off": float(rng.uniform(-2000, 8000))}
+    if REAL:                                    # a real track, from a random second (weighted by length)
+        i = int(rng.choice(len(TRACKS), p=TRACK_W))
+        k = int(rng.integers(0, len(TRACKS[i]) - 30))
+        v = TRACKS[i][k + 1, 1:3] - TRACKS[i][k, 1:3]
+        p.update(kind="real", trk=i, start=float(TRACKS[i][k, 0]), intr_kt=float(np.hypot(*v) * FT_S_TO_KT))
+        return p
     kind = str(rng.choice(["pattern", "straight-in", "crossing"]))
     p["kind"] = kind
     if kind == "pattern":                       # other pattern traffic
@@ -194,6 +206,9 @@ def build(p, pre_s=0.0):
     own = gen.simulate_trajectory(p["own_leg"], p["own_off"] - back(p["own_kt"]), p["own_kt"], dur, DT)
     landed = next((i for i, s in enumerate(own) if s.z <= 0.0), len(own))
     own = own[:landed]
+    if p["kind"] == "real":
+        intr = trajair_tracks.to_states(TRACKS[p["trk"]], p["start"] - pre_s, len(own), DT)
+        return own[:len(intr)], intr
     if p["kind"] == "crossing":
         intr = _crossing(p, len(own), pre_s)
     else:
@@ -493,7 +508,7 @@ def report(res):
              f"without action; rejected: {rj['ground']} near the ground, {rj['inside']} inside well clear "
              f"and {rj['censored']} alerted from t = 0 even when started 90 s earlier, {rj['changed']} other; "
              f"accepted N = {n} ({sum(r['pre_s'] > 0 for r in rows)} started earlier to observe the onsets)"]
-    kinds = {k: sum(r["kind"] == k for r in rows) for k in ("pattern", "straight-in", "crossing")}
+    kinds = {k: sum(r["kind"] == k for r in rows) for k in ("pattern", "straight-in", "crossing", "real")}
     lines.append("  intruders: " + ", ".join(f"{k} {v}" for k, v in kinds.items()))
     for d in DESIGNS:
         w = np.array([r[f"W_{d}"] for r in rows])

@@ -108,3 +108,23 @@ def test_shift_summary_is_reproduced_and_quoted():
                    "largest passing W_req 17.0 s / 13.5 s", "L45 - I45: mean +0.1 s, pattern traffic +1.2 s",
                    "O45: 995/1000 = 99.5% (95% CI 98.8-99.8%); largest passing W_req 29.5 s / 28.5 s"):
         assert quoted in text, quoted
+
+
+def test_real_traffic_numbers_are_quoted():
+    """Values quoted from the real-traffic runs (KBTP, TartanAviation 2022 and TrajAir)."""
+    def read(name):
+        return open(os.path.join(HERE, "results", name), encoding="utf8").read()
+    text = read("tartan2022_results.txt")
+    for quoted in ("18368 geometries sampled; 1189 lose well clear", "114 near the ground",
+                   "36.2% (95% CI 33.3-39.2%)", "52.3% (95% CI 49.2-55.4%)",
+                   "46.4% (95% CI 43.3-49.5%)", "98.9% (95% CI 98.0-99.4%)",
+                   "L45 vs I45 at W_req = 10.5 s: 123 encounters gain meaningful control, 182 lose it",
+                   "H45: alert in 19.0%", "I45: alert in 19.1%", "L45: alert in 25.5%", "O45: alert in 14.6%",
+                   "L45 vs I45: 76 encounters alert only with L45, 12 only with I45"):
+        assert quoted in text, quoted
+    text = read("trajair_results.txt")
+    for quoted in ("41.1% (95% CI", "56.5% (95% CI", "46.1% (95% CI", "98.1% (95% CI",
+                   "H45: alert in 16.3%", "I45: alert in 16.9%", "L45: alert in 22.1%", "O45: alert in 12.6%"):
+        assert quoted in text, quoted
+    assert "straight line   1050 /   2569   learned   2061 /   4144" in read("kbtp2022_prediction.txt")
+    assert "straight line   1000 /   2498   learned   1932 /   3903" in read("trajair_prediction.txt")

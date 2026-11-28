@@ -32,7 +32,28 @@ HCW_SEED=3026 HCW_PATTERN_WIDTH_NM=1.0 HCW_DESIGNS=H45,I45,L45,O45 \
 HCW_SEED=2026 HCW_PATTERN_WIDTH_NM=1.0 HCW_DESIGNS=H45,I45,L45,O45 \
   python studies/human-control-window/run_study.py --n 500 --tag shift_w1.0_s2026                  # wider pattern, first sample
 python studies/human-control-window/shift_summary.py                 # both samples and pooled
+# real crewed traffic at KBTP (see "Real traffic" below)
+HCW_TRACKS=kbtp2022_tracks HCW_WEATHER=<TartanAviation>/weather/BTP.csv \
+  python studies/human-control-window/trajair_tracks.py <kbtp/raw/2022 folder>   # about 1 h
+HCW_INTRUDER=trajair HCW_TRACKS=kbtp2022_tracks HCW_TRAJAIR_SMOOTH_S=5 HCW_DESIGNS=H45,I45,L45,O45 \
+  python studies/human-control-window/run_study.py --n 1000 --tag tartan2022 --tag-nuisance 1000
+HCW_TRACKS=kbtp2022_tracks HCW_TRAJAIR_SMOOTH_S=5 python studies/human-control-window/trajair_tracks.py --errors
 ```
+
+### Real traffic
+
+`HCW_INTRUDER=trajair` replaces the synthetic intruder by a real crewed
+track, taken from a random second; the ownship stays simulated.
+`trajair_tracks.py` builds the tracks from the raw ADS-B reports of
+TartanAviation (Patrikar et al., Scientific Data 2025; KBTP 2022 with
+`adsb/download.py --option Sample`) or TrajAir (Patrikar et al., ICRA 2022;
+the 7days1 to 7days4 blocks, whose rows carry their own METAR), both CC BY
+4.0. KBTP, a non-towered field with runway 08/26, is laid out like the study's
+airfield: the downwind leg lies 4572 ft from the runway at 1032 ft (median,
+2022), against 4557 ft and 1000 ft here. The track files
+(`results/*_tracks.npz`) are not committed. `HCW_TRAJAIR_SMOOTH_S=5`
+averages the velocity over 5 s, in place of a tracker. The TrajAir run uses
+the default `HCW_TRACKS` (`trajair_tracks`) and tag `trajair`.
 
 `HCW_DESIGNS` selects the alert designs (default `H45,H30,I45,L45`),
 `HCW_PATTERN_WIDTH_NM` the distance of the downwind leg from the runway
@@ -55,6 +76,9 @@ sample from seed 2026.
 | `results/shift_w1.0_results.txt`, `shift_w1.0_encounters.csv` | 500 new encounters (seed 3026) and 1000 nuisance encounters at an airfield with a 1.0 NM pattern |
 | `results/shift_w1.0_s2026_results.txt`, `shift_w1.0_s2026_encounters.csv` | 500 encounters at the same airfield from seed 2026 |
 | `results/shift_summary.txt` | both shifted samples and their pool: shares, largest passing `W_req`, mean window differences |
+| `results/tartan2022_results.txt`, `tartan2022_encounters.csv` | 1000 encounters and 1000 nuisance encounters with real KBTP traffic from 2022 (TartanAviation) |
+| `results/trajair_results.txt`, `trajair_encounters.csv` | the same with the 28 days of TrajAir |
+| `results/kbtp2022_prediction.txt`, `trajair_prediction.txt` | prediction errors of the straight line and the learned predictor on 3000 real tracks |
 | `figures/fig_control_window.pdf` | (a) one encounter under two alert designs; (b) share of encounters with `W_avail >= W_req`; (c) the same at 10.5 s by closing speed, with 95% intervals |
 | `figures/fig_control_map.pdf` | where control is real or nominal: ownship position at the loss of well clear, for the straight-line, flight-plan and learned alerts |
 

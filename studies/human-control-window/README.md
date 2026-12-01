@@ -42,6 +42,8 @@ HCW_TRACKS=kbtp2022_tracks HCW_TRAJAIR_SMOOTH_S=5 python studies/human-control-w
 HCW_TRAJAIR_SMOOTH_S=5 python studies/human-control-window/train_predictor.py --real
 HCW_INTRUDER=trajair HCW_TRAJAIR_SMOOTH_S=5 HCW_DESIGNS=H45,I45,L45,R45,O45   python studies/human-control-window/run_study.py --n 1000 --tag trajair --tag-nuisance 1000
 python studies/human-control-window/eq1_full.py                      # criterion with a spread of response times
+python studies/human-control-window/trajair_tracks.py --summary       # hours, turned tracks, where pattern traffic flies
+python studies/human-control-window/queue_window.py                  # review queue for agents (Sec. 3 of the paper)
 ```
 
 ### Real traffic
@@ -53,8 +55,9 @@ TartanAviation (Patrikar et al., Scientific Data 2025; KBTP 2022 with
 `adsb/download.py --option Sample`) or TrajAir (Patrikar et al., ICRA 2022;
 the 7days1 to 7days4 blocks, whose rows carry their own METAR), both CC BY
 4.0. KBTP, a non-towered field with runway 08/26, is laid out like the study's
-airfield: the downwind leg lies 4572 ft from the runway at 1032 ft (median,
-2022), against 4557 ft and 1000 ft here. The track files
+airfield: after turning the runway 26 tracks (below), the traffic at pattern height
+beside the runway flies 4477 ft from it at 1022 ft (median, 2022), against
+4557 ft and 1000 ft here. The track files
 (`results/*_tracks.npz`) are not committed. `HCW_TRAJAIR_SMOOTH_S=5`
 averages the velocity over 5 s, in place of a tracker. KBTP also uses
 runway 26, whose pattern lies south of the runway: a track that fits that
@@ -62,7 +65,8 @@ pattern better is turned by 180 degrees about the runway so that it flies the
 ownship's pattern (`HCW_TRAJAIR_ROTATE_26=0` keeps the tracks as recorded),
 and a track with at least 20 s on the pattern or its final is reported as
 `real pattern`, the rest as `real other`. `results/real_traffic_tracks.txt`
-counts the turned tracks. The TrajAir run uses
+(`trajair_tracks.py --summary`) counts tracks, hours and turned tracks and
+says where the traffic at pattern height beside the runway flies. The TrajAir run uses
 the default `HCW_TRACKS` (`trajair_tracks`) and tag `trajair`.
 
 `HCW_DESIGNS` selects the alert designs (default `H45,H30,I45,L45`),
@@ -91,6 +95,8 @@ sample from seed 2026.
 | `results/kbtp2022_prediction.txt`, `trajair_prediction.txt` | prediction errors of the straight line and the learned predictor on 3000 real tracks |
 | `results/intruder_mlp_real.npz`, `predictor_real_results.txt` | the predictor trained on the 2022 KBTP tracks (design R45) and its errors on TrajAir |
 | `results/eq1_results.txt` | the criterion evaluated with lognormal response times instead of one `W_req` |
+| `results/real_traffic_tracks.txt` | tracks, hours, turned and pattern tracks, side, direction, height and distance of the pattern traffic |
+| `results/queue_results.txt` | share of agent requests reviewed before their deadline, M/M/1 with and without requests leaving at the deadline |
 | `figures/fig_control_window.pdf` | (a) one encounter under two alert designs; (b) share of encounters with `W_avail >= W_req`; (c) the same at 10.5 s by closing speed, with 95% intervals |
 | `figures/fig_control_map.pdf` | where control is real or nominal: ownship position at the loss of well clear, for the straight-line, flight-plan and learned alerts |
 

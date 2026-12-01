@@ -132,6 +132,21 @@ def test_real_traffic_numbers_are_quoted():
     tracks = read("real_traffic_tracks.txt")
     assert "kbtp2022_tracks tracks 26508 turned 8806 pattern 14058" in tracks
     assert "trajair_tracks tracks 3430 turned 1024" in tracks
+    for quoted in ("hours 1812.5", "hours 250.5", "north 94.5%, westbound 97.9%, median height 1022 ft, "
+                   "median distance 4477 ft"):
+        assert quoted in tracks, quoted
+
+
+def test_queue_numbers_are_quoted():
+    """Values quoted from the review queue for agents (Sec. 3 of the paper)."""
+    lines = open(os.path.join(HERE, "results", "queue_results.txt"), encoding="utf8").read().splitlines()
+    for prefix, quoted in (("stay, 0 per minute", "T 30 s 77.7%"), ("stay, 1 per minute", "shortest deadline 90 s"),
+                           ("stay, 2 per minute", "shortest deadline 180 s"), ("leave, 0 per minute", "T 30 s 77.6%"),
+                           ("leave, 1 per minute", "shortest deadline 79 s"),
+                           ("leave, 2 per minute", "shortest deadline 121 s"),
+                           ("leave, 3 per minute", "shortest deadline 394 s"),
+                           ("leave, 4 per minute", "shortest deadline none")):
+        assert any(ln.strip().startswith(prefix) and quoted in ln for ln in lines), (prefix, quoted)
 
 
 def test_real_trained_predictor_and_criterion_are_quoted():

@@ -1,2 +1,2 @@
-kbtp2022_tracks tracks 26508 turned 8806 pattern 14058 other 12450
-trajair_tracks tracks 3430 turned 1024 pattern 1911 other 1519
+kbtp2022_tracks tracks 26508 turned 8806 pattern 14058 other 12450 hours 1812.5; at pattern height beside the runway: north 94.5%, westbound 97.9%, median height 1022 ft, median distance 4477 ft
+trajair_tracks tracks 3430 turned 1024 pattern 1911 other 1519 hours 250.5; at pattern height beside the runway: north 96.4%, westbound 98.1%, median height 1002 ft, median distance 4673 ft

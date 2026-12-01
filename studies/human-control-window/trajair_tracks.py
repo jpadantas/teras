@@ -256,9 +256,36 @@ def prediction_errors(dt=0.1):
     return lines
 
 
+def track_summary(path):
+    """One line on a track file: tracks, hours, turned and pattern tracks, and where the traffic
+    at pattern height beside the runway flies after turning (share north of the runway,
+    share westbound there, median height and distance from the runway on the north side)."""
+    f = np.load(path)
+    raw = np.split(f["data"], np.cumsum(f["lengths"])[:-1])
+    turned = sum(pattern_seconds(rotate_180(k)) > pattern_seconds(k) for k in raw) if ROTATE_26 else 0
+    trk = load_tracks(path)
+    n_pat = sum(track_kind(k) == "real pattern" for k in trk)
+    d = np.vstack(trk)
+    vx = np.concatenate([np.gradient(k[:, 1]) for k in trk])
+    beside = (d[:, 1] > -2000) & (d[:, 1] < 6000) & (np.abs(d[:, 3] - 1000) < 400)
+    north = beside & (d[:, 2] > 3000) & (d[:, 2] < 6500)
+    south = beside & (d[:, 2] < -3000) & (d[:, 2] > -6500)
+    name = os.path.basename(path)[:-len(".npz")]
+    return (f"{name} tracks {len(trk)} turned {turned} pattern {n_pat} other {len(trk) - n_pat} "
+            f"hours {f['lengths'].sum() / 3600:.1f}; at pattern height beside the runway: "
+            f"north {100 * north.sum() / (north.sum() + south.sum()):.1f}%, westbound {100 * (vx[north] < 0).mean():.1f}%, "
+            f"median height {np.median(d[north, 3]):.0f} ft, median distance {np.median(d[north, 2]):.0f} ft")
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
+    if sys.argv[1] == "--summary":
+        lines = [track_summary(os.path.join(HERE, "results", f"{n}.npz")) for n in ("kbtp2022_tracks", "trajair_tracks")]
+        with open(os.path.join(HERE, "results", "real_traffic_tracks.txt"), "w", encoding="utf8") as fh:
+            fh.write("\n".join(lines) + "\n")
+        print("\n".join(lines))
+        return
     if sys.argv[1] == "--errors":
         lines = prediction_errors()
         with open(TRACKS_FILE[:-len("_tracks.npz")] + "_prediction.txt", "w", encoding="utf8") as f:

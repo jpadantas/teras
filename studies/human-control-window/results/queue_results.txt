@@ -1,0 +1,11 @@
+[Review queue] mean review time 20 s (exponential), alpha 0.05, 200000 simulated requests per point (seed 0)
+  stay, 0 per minute (rho 0.00): shortest deadline 60 s; T 30 s 77.7%, T 60 s 95.0%, T 90 s 98.9%, T 120 s 99.8%, T 180 s 100.0%, T 300 s 100.0%, T 600 s 100.0%
+  stay, 1 per minute (rho 0.33): shortest deadline 90 s; T 30 s 63.2%, T 60 s 86.5%, T 90 s 95.0%, T 120 s 98.2%, T 180 s 99.8%, T 300 s 100.0%, T 600 s 100.0%
+  stay, 2 per minute (rho 0.67): shortest deadline 180 s; T 30 s 39.3%, T 60 s 63.2%, T 90 s 77.7%, T 120 s 86.5%, T 180 s 95.0%, T 300 s 99.3%, T 600 s 100.0%
+  stay, 3 per minute (rho 1.00): shortest deadline none; T 30 s 0.0%, T 60 s 0.0%, T 90 s 0.0%, T 120 s 0.0%, T 180 s 0.0%, T 300 s 0.0%, T 600 s 0.0%
+  stay, 4 per minute (rho 1.33): shortest deadline none; T 30 s 0.0%, T 60 s 0.0%, T 90 s 0.0%, T 120 s 0.0%, T 180 s 0.0%, T 300 s 0.0%, T 600 s 0.0%
+  leave, 0 per minute (rho 0.00): shortest deadline 60 s; T 30 s 77.6%, T 60 s 95.0%, T 90 s 98.8%, T 120 s 99.7%, T 180 s 100.0%, T 300 s 100.0%, T 600 s 100.0%
+  leave, 1 per minute (rho 0.33): shortest deadline 79 s; T 30 s 72.0%, T 60 s 90.5%, T 90 s 96.5%, T 120 s 98.7%, T 180 s 99.8%, T 300 s 100.0%, T 600 s 100.0%
+  leave, 2 per minute (rho 0.67): shortest deadline 121 s; T 30 s 65.9%, T 60 s 83.6%, T 90 s 91.1%, T 120 s 94.9%, T 180 s 98.2%, T 300 s 99.8%, T 600 s 100.0%
+  leave, 3 per minute (rho 1.00): shortest deadline 394 s; T 30 s 59.9%, T 60 s 75.0%, T 90 s 81.7%, T 120 s 85.6%, T 180 s 89.8%, T 300 s 93.6%, T 600 s 96.5%
+  leave, 4 per minute (rho 1.33): shortest deadline none; T 30 s 54.1%, T 60 s 65.4%, T 90 s 69.9%, T 120 s 72.0%, T 180 s 73.8%, T 300 s 74.7%, T 600 s 74.8%

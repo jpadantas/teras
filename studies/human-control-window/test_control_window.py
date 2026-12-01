@@ -67,7 +67,7 @@ def test_nuisance_numbers_match_the_csv():
     with open(os.path.join(HERE, "results", "nuisance.csv"), encoding="utf8") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 1000
-    quoted = {"H45": 8.9, "H30": 5.7, "I45": 1.9, "L45": 2.2}
+    quoted = {"H45": 7.8, "H30": 4.6, "I45": 0.0, "L45": 0.3}
     for d in DESIGNS:
         rate = 100.0 * np.mean([int(r[f"alert_{d}"]) for r in rows])
         assert f"{d}: alert in {rate:.1f}%" in TEXT
@@ -115,16 +115,40 @@ def test_real_traffic_numbers_are_quoted():
     def read(name):
         return open(os.path.join(HERE, "results", name), encoding="utf8").read()
     text = read("tartan2022_results.txt")
-    for quoted in ("18368 geometries sampled; 1189 lose well clear", "114 near the ground",
-                   "36.2% (95% CI 33.3-39.2%)", "52.3% (95% CI 49.2-55.4%)",
-                   "46.4% (95% CI 43.3-49.5%)", "98.9% (95% CI 98.0-99.4%)",
-                   "L45 vs I45 at W_req = 10.5 s: 123 encounters gain meaningful control, 182 lose it",
-                   "H45: alert in 19.0%", "I45: alert in 19.1%", "L45: alert in 25.5%", "O45: alert in 14.6%",
-                   "L45 vs I45: 76 encounters alert only with L45, 12 only with I45"):
+    for quoted in ("10288 geometries sampled; 1171 lose well clear", "79 near the ground",
+                   "72 alerted from t = 0", "real pattern 942, real other 58",
+                   "40.1% (95% CI 37.1-43.2%)", "52.4% (95% CI 49.3-55.5%)",
+                   "47.7% (95% CI 44.6-50.8%)", "99.0% (95% CI 98.2-99.5%)",
+                   "L45 vs I45 at W_req = 10.5 s: 123 encounters gain meaningful control, 170 lose it",
+                   "H45: alert in 5.7%", "I45: alert in 5.4%", "L45: alert in 17.2%", "O45: alert in 0.0%",
+                   "L45 vs I45: 126 encounters alert only with L45, 8 only with I45"):
         assert quoted in text, quoted
     text = read("trajair_results.txt")
-    for quoted in ("41.1% (95% CI", "56.5% (95% CI", "46.1% (95% CI", "98.1% (95% CI",
-                   "H45: alert in 16.3%", "I45: alert in 16.9%", "L45: alert in 22.1%", "O45: alert in 12.6%"):
+    for quoted in ("40.7% (95% CI", "55.1% (95% CI", "47.3% (95% CI", "98.9% (95% CI",
+                   "H45: alert in 4.9%", "I45: alert in 4.7%", "L45: alert in 15.0%", "O45: alert in 0.0%"):
         assert quoted in text, quoted
-    assert "straight line   1050 /   2569   learned   2061 /   4144" in read("kbtp2022_prediction.txt")
-    assert "straight line   1000 /   2498   learned   1932 /   3903" in read("trajair_prediction.txt")
+    assert "straight line   1050 /   2569   learned   1969 /   3920" in read("kbtp2022_prediction.txt")
+    assert "straight line   1000 /   2498   learned   1860 /   3730" in read("trajair_prediction.txt")
+    tracks = read("real_traffic_tracks.txt")
+    assert "kbtp2022_tracks tracks 26508 turned 8806 pattern 14058" in tracks
+    assert "trajair_tracks tracks 3430 turned 1024" in tracks
+
+
+def test_real_trained_predictor_and_criterion_are_quoted():
+    """Values quoted for the predictor trained on real tracks (R45) and for the criterion with a spread of W_req."""
+    def read(name):
+        return open(os.path.join(HERE, "results", name), encoding="utf8").read()
+    text = read("trajair_results.txt")
+    for quoted in ("84.4% (95% CI 82.0-86.5%)", "R45: alert in 3.8%",
+                   "R45 vs I45 at W_req = 10.5 s: 326 encounters gain meaningful control, 33 lose it"):
+        assert quoted in text, quoted
+    pred = read("predictor_real_results.txt")
+    for quoted in ("526016 samples", "straight line              1051 /   2586",
+                   "trained in simulation      1796 /   3590", "trained on real tracks      552 /   1289"):
+        assert quoted in pred, quoted
+    lines = read("eq1_results.txt").splitlines()
+    for prefix, quoted in (("L45:", "CV 0.30 99.5% (99.1-99.9) pass"), ("L45 slow:", "CV 0.60 98.0% (97.5-98.3) pass"),
+                           ("I45:", "CV 0.45 93.7% (92.1-95.1) fail"), ("H45:", "CV 0.60 80.9% (79.0-82.8) fail"),
+                           ("I45:", "CV 0.60 63.4% (60.9-65.7) fail"), ("O45 slow:", "CV 0.60 98.0% (97.4-98.5) pass"),
+                           ("R45:", "CV 0.60 88.7% (87.1-90.3) fail"), ("R45 slow:", "CV 0.60 82.1% (80.2-83.9) fail")):
+        assert any(ln.strip().startswith(prefix) and quoted in ln for ln in lines), (prefix, quoted)

@@ -1,0 +1,7 @@
+[Learned intruder predictor trained on real tracks] MLP 21-128-128-54 (tanh), 40 epochs
+  train: KBTP 2022 (TartanAviation), 526016 samples, one every 10 s below 6000 ft, velocity averaged over 5 s
+  test: TrajAir 2020-2021, 74496 samples
+  horizontal error on the test set, ADE over 2.5-45 s / FDE at 45 s (ft):
+     straight line              1051 /   2586
+     trained in simulation      1796 /   3590
+     trained on real tracks      552 /   1289

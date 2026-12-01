@@ -35,14 +35,14 @@
   L45 vs I45 at W_req = 10.5 s: 60 encounters gain meaningful control, 1 lose it (exact McNemar p = 5.4e-17)
   figure example: encounter 40 (pattern), loss of well clear at 72.7 s; alert at 58.3 s (straight line) and 27.7 s (own flight plan); last useful command at 64.5 s and 64.5 s
   [nuisance alerts] seed 2027; 2050 geometries sampled; N = 1000 keep well clear with the intruder detected (937 come within 1 NM); closest approach < 3000 ft in 264, 3000 ft-1 NM in 673, beyond 1 NM in 63; monitor sampled every 0.5 s
-     H45: alert in 8.9% (95% CI 7.3-10.8%); within 1 NM 9.3%, beyond 1 NM 3.2%
-        lasting >= 3 s: 8.7% (95% CI 7.1-10.6%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 17.8%, 5.9%, 3.2%
-     H30: alert in 5.7% (95% CI 4.4-7.3%); within 1 NM 6.1%, beyond 1 NM 0.0%
-        lasting >= 3 s: 5.3% (95% CI 4.1-6.9%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 14.4%, 2.8%, 0.0%
-     I45: alert in 1.9% (95% CI 1.2-2.9%); within 1 NM 2.0%, beyond 1 NM 0.0%
-        lasting >= 3 s: 1.7% (95% CI 1.1-2.7%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 7.2%, 0.0%, 0.0%
-     L45: alert in 2.2% (95% CI 1.5-3.3%); within 1 NM 2.3%, beyond 1 NM 0.0%
-        lasting >= 3 s: 2.1% (95% CI 1.4-3.2%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 8.3%, 0.0%, 0.0%
+     H45: alert in 7.8% (95% CI 6.3-9.6%); within 1 NM 8.1%, beyond 1 NM 3.2%
+        lasting >= 3 s: 7.7% (95% CI 6.2-9.5%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 13.6%, 5.9%, 3.2%
+     H30: alert in 4.6% (95% CI 3.5-6.1%); within 1 NM 4.9%, beyond 1 NM 0.0%
+        lasting >= 3 s: 4.4% (95% CI 3.3-5.9%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 10.2%, 2.8%, 0.0%
+     I45: alert in 0.0% (95% CI 0.0-0.4%); within 1 NM 0.0%, beyond 1 NM 0.0%
+        lasting >= 3 s: 0.0% (95% CI 0.0-0.4%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 0.0%, 0.0%, 0.0%
+     L45: alert in 0.3% (95% CI 0.1-0.9%); within 1 NM 0.3%, beyond 1 NM 0.0%
+        lasting >= 3 s: 0.2% (95% CI 0.1-0.7%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 1.1%, 0.0%, 0.0%
      H30 vs H45: 0 encounters alert only with H30, 32 only with H45 (exact McNemar p = 4.7e-10)
      L45 vs I45: 3 encounters alert only with L45, 0 only with I45 (exact McNemar p = 2.5e-01)
-     I45 vs H45: 0 encounters alert only with I45, 70 only with H45 (exact McNemar p = 1.7e-21)
+     I45 vs H45: 0 encounters alert only with I45, 78 only with H45 (exact McNemar p = 6.6e-24)

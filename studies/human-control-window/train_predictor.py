@@ -2,6 +2,13 @@
 Train the learned intruder predictor used by the L45 alert design.
 
     python studies/human-control-window/train_predictor.py           # ~30 min
+    HCW_TRAJAIR_SMOOTH_S=5 python studies/human-control-window/train_predictor.py --real
+
+With --real the same network is trained on real tracks: the KBTP tracks of
+2022 from TartanAviation (results/kbtp2022_tracks.npz, built by
+trajair_tracks.py), and tested on the TrajAir tracks of 2020 and 2021
+(results/trajair_tracks.npz), so training and test traffic do not overlap in
+time. It writes results/intruder_mlp_real.npz and predictor_real_results.txt.
 
 The predictor (teras.predictors.MLPTrajectoryPredictor) maps the intruder's
 last 10 s of track to its displacement 2.5 to 45 s ahead. It is trained on
@@ -68,6 +75,56 @@ def dataset(seed, n_tracks):
     return np.array(X), np.array(Y), np.array(kinds)
 
 
+REAL_EVERY_S = 10.0          # one training sample every 10 s of real track
+REAL_DT = 0.5                # state step, so that 2.5 s horizons and 2 s lags fall on samples
+REAL_MAX_HEIGHT_FT = 6000.0  # drop high overflights, which never meet the pattern
+
+
+def real_dataset(path):
+    """Features and targets from real tracks (see trajair_tracks.load_tracks), one sample every REAL_EVERY_S."""
+    import trajair_tracks as tt
+    X, Y = [], []
+    step = int(round(REAL_EVERY_S / REAL_DT))
+    for trk in tt.load_tracks(path):
+        tr = tt.to_states(trk, 0.0, int(trk[-1, 0] / REAL_DT) + 1, REAL_DT)
+        for i in range(0, len(tr), step):
+            if tr[i].z > REAL_MAX_HEIGHT_FT:
+                continue
+            y = track_targets(tr, i, REAL_DT)
+            if y is None:
+                break
+            X.append(track_features(tr, i, REAL_DT))
+            Y.append(y)
+    return np.array(X), np.array(Y)
+
+
+def main_real():
+    train = os.path.join(HERE, "results", "kbtp2022_tracks.npz")
+    test = os.path.join(HERE, "results", "trajair_tracks.npz")
+    weights = WEIGHTS.replace(".npz", "_real.npz")
+    report = os.path.join(HERE, "results", "predictor_real_results.txt")
+    Xtr, Ytr = real_dataset(train)
+    Xte, Yte = real_dataset(test)
+    print(f"train samples {len(Xtr)}, test samples {len(Xte)}", flush=True)
+    model = MLPTrajectoryPredictor.fit(Xtr, Ytr, hidden=(128, 128), epochs=EPOCHS, batch=2048, lr=3e-3,
+                                       seed=0, verbose=True)
+    model.save(weights)
+    sim = MLPTrajectoryPredictor.load(WEIGHTS)
+    rows = [("straight line", cv_targets(Xte)), ("trained in simulation", sim._forward(Xte)),
+            ("trained on real tracks", model._forward(Xte))]
+    lines = [f"[Learned intruder predictor trained on real tracks] MLP 21-128-128-54 (tanh), {EPOCHS} epochs",
+             f"  train: KBTP 2022 (TartanAviation), {len(Xtr)} samples, one every {REAL_EVERY_S:.0f} s "
+             f"below {REAL_MAX_HEIGHT_FT:.0f} ft, velocity averaged over {os.environ.get('HCW_TRAJAIR_SMOOTH_S', '1')} s",
+             f"  test: TrajAir 2020-2021, {len(Xte)} samples",
+             "  horizontal error on the test set, ADE over 2.5-45 s / FDE at 45 s (ft):"]
+    for name, Yhat in rows:
+        a, f = errors(Yte, Yhat)
+        lines.append(f"     {name:24s} {a:6.0f} / {f:6.0f}")
+    with open(report, "w", encoding="utf8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
 def cv_targets(X):
     """Straight-line displacements for the same samples (features 3:6 are the velocity)."""
     t = np.asarray(OUTPUT_TIMES_S)
@@ -83,10 +140,15 @@ def errors(Y, Yhat):
 def main():
     import argparse
     ap = argparse.ArgumentParser()
+    ap.add_argument("--real", action="store_true", help="train on real KBTP tracks, test on TrajAir")
     ap.add_argument("--replica", type=int, default=0,
                     help="0 = main model; k > 0 trains with other data and initialization seeds "
                          "and writes intruder_mlp_s<k>.npz and predictor_results_s<k>.txt")
-    k = ap.parse_args().replica
+    args = ap.parse_args()
+    if args.real:
+        main_real()
+        return
+    k = args.replica
     train_seed, init_seed = TRAIN_SEED + 10 * k, k
     weights = WEIGHTS if k == 0 else WEIGHTS.replace(".npz", f"_s{k}.npz")
     report = REPORT if k == 0 else REPORT.replace(".txt", f"_s{k}.txt")

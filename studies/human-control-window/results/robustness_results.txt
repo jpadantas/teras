@@ -23,12 +23,12 @@
      L45c: 26.0 s / 24.0 s
      O45: 28.5 s / 26.5 s
   [nuisance alerts, extra designs] seed 2027; 2050 geometries sampled; N = 1000 keep well clear with the intruder detected (937 come within 1 NM); closest approach < 3000 ft in 264, 3000 ft-1 NM in 673, beyond 1 NM in 63; monitor sampled every 0.5 s
-     L45: alert in 2.2% (95% CI 1.5-3.3%); within 1 NM 2.3%, beyond 1 NM 0.0%
-        lasting >= 3 s: 2.1% (95% CI 1.4-3.2%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 8.3%, 0.0%, 0.0%
-     L45b: alert in 2.2% (95% CI 1.5-3.3%); within 1 NM 2.3%, beyond 1 NM 0.0%
-        lasting >= 3 s: 2.1% (95% CI 1.4-3.2%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 8.3%, 0.0%, 0.0%
-     L45c: alert in 2.3% (95% CI 1.5-3.4%); within 1 NM 2.5%, beyond 1 NM 0.0%
-        lasting >= 3 s: 2.3% (95% CI 1.5-3.4%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 8.7%, 0.0%, 0.0%
-     O45: alert in 1.9% (95% CI 1.2-2.9%); within 1 NM 2.0%, beyond 1 NM 0.0%
-        lasting >= 3 s: 1.8% (95% CI 1.1-2.8%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 7.2%, 0.0%, 0.0%
+     L45: alert in 0.3% (95% CI 0.1-0.9%); within 1 NM 0.3%, beyond 1 NM 0.0%
+        lasting >= 3 s: 0.2% (95% CI 0.1-0.7%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 1.1%, 0.0%, 0.0%
+     L45b: alert in 0.3% (95% CI 0.1-0.9%); within 1 NM 0.3%, beyond 1 NM 0.0%
+        lasting >= 3 s: 0.3% (95% CI 0.1-0.9%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 1.1%, 0.0%, 0.0%
+     L45c: alert in 0.5% (95% CI 0.2-1.2%); within 1 NM 0.5%, beyond 1 NM 0.0%
+        lasting >= 3 s: 0.4% (95% CI 0.2-1.0%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 1.9%, 0.0%, 0.0%
+     O45: alert in 0.0% (95% CI 0.0-0.4%); within 1 NM 0.0%, beyond 1 NM 0.0%
+        lasting >= 3 s: 0.0% (95% CI 0.0-0.4%); by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): 0.0%, 0.0%, 0.0%
      O45 vs L45: 0 encounters alert only with O45, 3 only with L45 (exact McNemar p = 2.5e-01)

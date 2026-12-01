@@ -154,10 +154,45 @@ def tracks(folders):
 TRACKS_FILE = os.path.join(HERE, "results", os.environ.get("HCW_TRACKS", "trajair_tracks") + ".npz")
 
 
+RUNWAY_FT = float(np.hypot(_E26, _N26))
+ROTATE_26 = os.environ.get("HCW_TRAJAIR_ROTATE_26", "1") == "1"
+
+
+def pattern_seconds(trk):
+    """Seconds on the left-hand pattern of runway 08 as the study flies it: downwind
+    westbound north of the runway, or final eastbound west of the threshold."""
+    x, y, h = trk[:, 1], trk[:, 2], trk[:, 3]
+    vx = np.gradient(x)
+    dw = (y > 2500) & (y < 7000) & (x > -9000) & (x < 8000) & (np.abs(h - 1000) < 500) & (vx < 0)
+    fin = (x < 0) & (x > -15000) & (np.abs(y) < 1500) & (h < 1500) & (vx > 0)
+    return int(dw.sum() + fin.sum())
+
+
+def rotate_180(trk):
+    """The same track seen from the other runway end (runway 26 traffic becomes runway 08 traffic)."""
+    out = trk.copy()
+    out[:, 1], out[:, 2] = RUNWAY_FT - trk[:, 1], -trk[:, 2]
+    return out
+
+
+def track_kind(trk):
+    return "real pattern" if pattern_seconds(trk) >= 20 else "real other"
+
+
 def load_tracks(path=TRACKS_FILE):
-    """List of (n, 4) arrays: time (s, 1 s steps), x, y, height (ft)."""
+    """List of (n, 4) arrays: time (s, 1 s steps), x, y, height (ft).
+
+    The simulated ownship always flies the pattern of runway 08, while KBTP also
+    uses runway 26 with its pattern south of the runway. With HCW_TRAJAIR_ROTATE_26=1
+    (default) a track that fits the runway 26 pattern better than the runway 08
+    one is turned by 180 degrees about the runway, so that every pattern track
+    flies the same pattern as the ownship. Other tracks are left as recorded.
+    """
     f = np.load(path)
-    return np.split(f["data"], np.cumsum(f["lengths"])[:-1])
+    trk = np.split(f["data"], np.cumsum(f["lengths"])[:-1])
+    if ROTATE_26:
+        trk = [r if pattern_seconds(r) > pattern_seconds(k) else k for k, r in ((k, rotate_180(k)) for k in trk)]
+    return trk
 
 
 def to_states(trk, start_s, n, dt):

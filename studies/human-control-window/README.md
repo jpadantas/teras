@@ -38,6 +38,10 @@ HCW_TRACKS=kbtp2022_tracks HCW_WEATHER=<TartanAviation>/weather/BTP.csv \
 HCW_INTRUDER=trajair HCW_TRACKS=kbtp2022_tracks HCW_TRAJAIR_SMOOTH_S=5 HCW_DESIGNS=H45,I45,L45,O45 \
   python studies/human-control-window/run_study.py --n 1000 --tag tartan2022 --tag-nuisance 1000
 HCW_TRACKS=kbtp2022_tracks HCW_TRAJAIR_SMOOTH_S=5 python studies/human-control-window/trajair_tracks.py --errors
+# predictor trained on the 2022 tracks and tested on TrajAir (design R45), then the TrajAir encounters
+HCW_TRAJAIR_SMOOTH_S=5 python studies/human-control-window/train_predictor.py --real
+HCW_INTRUDER=trajair HCW_TRAJAIR_SMOOTH_S=5 HCW_DESIGNS=H45,I45,L45,R45,O45   python studies/human-control-window/run_study.py --n 1000 --tag trajair --tag-nuisance 1000
+python studies/human-control-window/eq1_full.py                      # criterion with a spread of response times
 ```
 
 ### Real traffic
@@ -52,7 +56,13 @@ the 7days1 to 7days4 blocks, whose rows carry their own METAR), both CC BY
 airfield: the downwind leg lies 4572 ft from the runway at 1032 ft (median,
 2022), against 4557 ft and 1000 ft here. The track files
 (`results/*_tracks.npz`) are not committed. `HCW_TRAJAIR_SMOOTH_S=5`
-averages the velocity over 5 s, in place of a tracker. The TrajAir run uses
+averages the velocity over 5 s, in place of a tracker. KBTP also uses
+runway 26, whose pattern lies south of the runway: a track that fits that
+pattern better is turned by 180 degrees about the runway so that it flies the
+ownship's pattern (`HCW_TRAJAIR_ROTATE_26=0` keeps the tracks as recorded),
+and a track with at least 20 s on the pattern or its final is reported as
+`real pattern`, the rest as `real other`. `results/real_traffic_tracks.txt`
+counts the turned tracks. The TrajAir run uses
 the default `HCW_TRACKS` (`trajair_tracks`) and tag `trajair`.
 
 `HCW_DESIGNS` selects the alert designs (default `H45,H30,I45,L45`),
@@ -79,6 +89,8 @@ sample from seed 2026.
 | `results/tartan2022_results.txt`, `tartan2022_encounters.csv` | 1000 encounters and 1000 nuisance encounters with real KBTP traffic from 2022 (TartanAviation) |
 | `results/trajair_results.txt`, `trajair_encounters.csv` | the same with the 28 days of TrajAir |
 | `results/kbtp2022_prediction.txt`, `trajair_prediction.txt` | prediction errors of the straight line and the learned predictor on 3000 real tracks |
+| `results/intruder_mlp_real.npz`, `predictor_real_results.txt` | the predictor trained on the 2022 KBTP tracks (design R45) and its errors on TrajAir |
+| `results/eq1_results.txt` | the criterion evaluated with lognormal response times instead of one `W_req` |
 | `figures/fig_control_window.pdf` | (a) one encounter under two alert designs; (b) share of encounters with `W_avail >= W_req`; (c) the same at 10.5 s by closing speed, with 95% intervals |
 | `figures/fig_control_map.pdf` | where control is real or nominal: ownship position at the loss of well clear, for the straight-line, flight-plan and learned alerts |
 
@@ -123,7 +135,10 @@ without action and in which the intruder is detected at some point. An alert
 in such an encounter is a nuisance alert; the results give its rate for each
 design, overall, by closest approach (below 3000 ft, 3000 ft to 1 NM, beyond
 1 NM) and for alerts lasting at least 3 s, with exact McNemar tests between
-designs. The monitor is sampled every 0.5 s while the intruder is detected.
+designs. The monitor is sampled every 0.5 s while the intruder is detected,
+and only at steps whose whole 45 s alert horizon lies inside the encounter,
+since an alert closer to the end may point to a loss of well clear that
+happens after it.
 
 ## Sampling
 

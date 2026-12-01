@@ -96,6 +96,8 @@ ALL_DESIGNS = {                               # alert designs; H45 is the main c
     "L45b": dict(lookahead_s=45.0, own_intent=True, predictor="intruder_mlp_s1.npz"),
     "L45c": dict(lookahead_s=45.0, own_intent=True, predictor="intruder_mlp_s2.npz"),
     "O45": dict(lookahead_s=45.0, own_intent=True, predictor="known"),
+    # learned model trained on real KBTP tracks from 2022 (train_predictor.py --real), tested on TrajAir
+    "R45": dict(lookahead_s=45.0, own_intent=True, predictor="intruder_mlp_real.npz"),
 }
 # Designs of the main study; HCW_DESIGNS (comma list) selects a subset, e.g. for the shifted airfield
 DESIGNS = {d: ALL_DESIGNS[d] for d in
@@ -103,7 +105,7 @@ DESIGNS = {d: ALL_DESIGNS[d] for d in
 DESIGN_LABELS = {"H45": "straight-line alert", "H30": "straight-line alert, 30 s",
                  "I45": "flight-plan alert", "L45": "flight plan + learned model",
                  "L45b": "learned model, seed 1", "L45c": "learned model, seed 2",
-                 "O45": "flight plan + known intent"}
+                 "O45": "flight plan + known intent", "R45": "flight plan + model trained on real tracks"}
 SHORT_LABELS = {"H45": "straight line", "H30": "straight line, 30 s", "I45": "flight plan",
                 "L45": "learned"}
 MAIN = "H45"
@@ -146,6 +148,7 @@ if REAL:
     import trajair_tracks  # noqa: E402
     TRACKS = trajair_tracks.load_tracks()
     TRACK_W = np.array([len(t) for t in TRACKS], float) / sum(len(t) for t in TRACKS)
+    TRACK_KIND = [trajair_tracks.track_kind(t) for t in TRACKS]
 
 
 # ---------------------------------------------------------------------------
@@ -159,7 +162,7 @@ def sample_params(rng):
         i = int(rng.choice(len(TRACKS), p=TRACK_W))
         k = int(rng.integers(0, len(TRACKS[i]) - 30))
         v = TRACKS[i][k + 1, 1:3] - TRACKS[i][k, 1:3]
-        p.update(kind="real", trk=i, start=float(TRACKS[i][k, 0]), intr_kt=float(np.hypot(*v) * FT_S_TO_KT))
+        p.update(kind=TRACK_KIND[i], trk=i, start=float(TRACKS[i][k, 0]), intr_kt=float(np.hypot(*v) * FT_S_TO_KT))
         return p
     kind = str(rng.choice(["pattern", "straight-in", "crossing"]))
     p["kind"] = kind
@@ -206,7 +209,7 @@ def build(p, pre_s=0.0):
     own = gen.simulate_trajectory(p["own_leg"], p["own_off"] - back(p["own_kt"]), p["own_kt"], dur, DT)
     landed = next((i for i, s in enumerate(own) if s.z <= 0.0), len(own))
     own = own[:landed]
-    if p["kind"] == "real":
+    if p["kind"].startswith("real"):
         intr = trajair_tracks.to_states(TRACKS[p["trk"]], p["start"] - pre_s, len(own), DT)
         return own[:len(intr)], intr
     if p["kind"] == "crossing":
@@ -358,6 +361,10 @@ def nuisance_eval(p, designs=None):
     own, intr = build(p)
     rng_ft = np.array([np.linalg.norm(o.pos[:2] - i.pos[:2]) for o, i in zip(own, intr)])
     detected = np.flatnonzero(rng_ft <= MonitorConfig().sensor_range_ft)
+    # Only steps whose whole alert horizon lies inside the encounter: an alert closer
+    # to the end may point to a loss of well clear that happens after it.
+    horizon = max(ALL_DESIGNS[d]["lookahead_s"] for d in designs)
+    detected = detected[detected <= len(own) - 1 - int(round(horizon / DT))]
     if detected.size == 0:
         return None
     out = dict(kind=p["kind"], min_sep_ft=float(rng_ft.min()))
@@ -438,7 +445,7 @@ def report_nuisance(nres, designs=None):
         by_miss = ", ".join(f"{100 * a[sel].mean():.1f}%" for _, _, sel in strata)
         lines.append(f"        lasting >= {NUISANCE_PERSIST_S:.0f} s: {100 * pers.mean():.1f}% (95% CI {lo:.1f}-{hi:.1f}%); "
                      f"by closest approach (<3000 ft, 3000 ft-1 NM, >1 NM): {by_miss}")
-    for x, y in (("H30", "H45"), ("L45", "I45"), ("I45", "H45"), ("O45", "L45")):
+    for x, y in (("H30", "H45"), ("L45", "I45"), ("I45", "H45"), ("O45", "L45"), ("R45", "I45"), ("R45", "L45")):
         if x in designs and y in designs:
             ax = np.array([r[f"alert_{x}"] for r in rows], bool)
             ay = np.array([r[f"alert_{y}"] for r in rows], bool)
@@ -508,7 +515,7 @@ def report(res):
              f"without action; rejected: {rj['ground']} near the ground, {rj['inside']} inside well clear "
              f"and {rj['censored']} alerted from t = 0 even when started 90 s earlier, {rj['changed']} other; "
              f"accepted N = {n} ({sum(r['pre_s'] > 0 for r in rows)} started earlier to observe the onsets)"]
-    kinds = {k: sum(r["kind"] == k for r in rows) for k in ("pattern", "straight-in", "crossing", "real")}
+    kinds = {k: sum(r["kind"] == k for r in rows) for k in ("pattern", "straight-in", "crossing", "real pattern", "real other")}
     lines.append("  intruders: " + ", ".join(f"{k} {v}" for k, v in kinds.items()))
     for d in DESIGNS:
         w = np.array([r[f"W_{d}"] for r in rows])
@@ -540,11 +547,14 @@ def report(res):
         gain, lose = int((~a & b).sum()), int((a & ~b).sum())
         lines.append(f"  {d} vs {MAIN} at W_req = {W_REQ_REF} s: {gain} encounters gain "
                      f"meaningful control, {lose} lose it (exact McNemar p = {mcnemar_p(gain, lose):.1e})")
-    a = np.array([r["W_I45"] >= W_REQ_REF - 1e-9 for r in rows])
-    b = np.array([r["W_L45"] >= W_REQ_REF - 1e-9 for r in rows])
-    gain, lose = int((~a & b).sum()), int((a & ~b).sum())
-    lines.append(f"  L45 vs I45 at W_req = {W_REQ_REF} s: {gain} encounters gain "
-                 f"meaningful control, {lose} lose it (exact McNemar p = {mcnemar_p(gain, lose):.1e})")
+    for x, y in (("L45", "I45"), ("R45", "I45"), ("R45", "L45")):
+        if f"W_{x}" not in rows[0] or f"W_{y}" not in rows[0]:
+            continue
+        a = np.array([r[f"W_{y}"] >= W_REQ_REF - 1e-9 for r in rows])
+        b = np.array([r[f"W_{x}"] >= W_REQ_REF - 1e-9 for r in rows])
+        gain, lose = int((~a & b).sum()), int((a & ~b).sum())
+        lines.append(f"  {x} vs {y} at W_req = {W_REQ_REF} s: {gain} encounters gain "
+                     f"meaningful control, {lose} lose it (exact McNemar p = {mcnemar_p(gain, lose):.1e})")
     return lines
 
 

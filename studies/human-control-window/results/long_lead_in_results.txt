@@ -1,0 +1,32 @@
+[Long lead-in] seed 2026; 8000 geometries sampled; 1214 lose well clear; rejected by run_study.py: 50 near the ground, 107 inside well clear, 55 alerted from t = 0, 2 other
+  rerun with a lead-in of up to 300 s
+  [censored] 55 encounters: 55 measured, still not observed: inside 0, censored 0, ground 0, changed 0
+     lead-in used: median 120 s, max 240 s
+     H45: W_avail median 31.7 s, min 21.2 s; >= 10.5 s in 55/55
+     H30: W_avail median 16.7 s, min 6.2 s; >= 10.5 s in 52/55
+     I45: W_avail median 31.7 s, min 21.2 s; >= 10.5 s in 55/55
+     L45: W_avail median 25.1 s, min 9.4 s; >= 10.5 s in 53/55
+  [inside] 107 encounters: 57 measured, still not observed: inside 31, censored 19, ground 0, changed 0
+     lead-in used: median 210 s, max 300 s
+     H45: W_avail median 29.7 s, min 22.1 s; >= 10.5 s in 57/57
+     H30: W_avail median 14.7 s, min 7.1 s; >= 10.5 s in 50/57
+     I45: W_avail median 29.7 s, min 22.1 s; >= 10.5 s in 57/57
+     L45: W_avail median 10.5 s, min 0.0 s; >= 10.5 s in 30/57
+  main sample plus the 112 measured encounters (N = 1112):
+     H45: W_avail >= 10.5 s in 76.2% (95% CI 73.6-78.6%)
+     H30: W_avail >= 10.5 s in 74.9% (95% CI 72.3-77.4%)
+     I45: W_avail >= 10.5 s in 94.2% (95% CI 92.7-95.5%)
+     L45: W_avail >= 10.5 s in 96.9% (95% CI 95.8-97.8%)
+  main sample plus the 55 measured encounters that alerted from t = 0 (N = 1055):
+     H45: W_avail >= 10.5 s in 74.9% (95% CI 72.2-77.4%)
+     H30: W_avail >= 10.5 s in 74.2% (95% CI 71.5-76.8%)
+     I45: W_avail >= 10.5 s in 93.9% (95% CI 92.3-95.2%)
+     L45: W_avail >= 10.5 s in 99.3% (95% CI 98.6-99.7%)
+  as above, with the 50 encounters still not observed counted as W_avail = 0 (N = 1162):
+     H45: W_avail >= 10.5 s in 72.9% (95% CI 70.3-75.4%)
+     H30: W_avail >= 10.5 s in 71.7% (95% CI 69.0-74.2%)
+     I45: W_avail >= 10.5 s in 90.2% (95% CI 88.3-91.8%)
+     L45: W_avail >= 10.5 s in 92.8% (95% CI 91.1-94.1%)
+  learned (L45) vs flight-plan (I45) alert at W_req = 10.5 s, main sample (N = 1000): 60 gain, 1 lose, exact McNemar p = 5.4e-17
+  learned (L45) vs flight-plan (I45) alert at W_req = 10.5 s, measured rejected only (N = 112): 0 gain, 29 lose, exact McNemar p = 3.7e-09
+  learned (L45) vs flight-plan (I45) alert at W_req = 10.5 s, both (N = 1112): 60 gain, 30 lose, exact McNemar p = 0.0021

@@ -308,13 +308,17 @@ def closing_speed_kt(own, intr, t):
     return float(-(rel @ vrel) / max(np.linalg.norm(rel), 1e-6) * FT_S_TO_KT)
 
 
-def evaluate(args):
-    """Full measurement of one encounter that loses well clear."""
+def evaluate(args, pre_roll=PRE_ROLL_S):
+    """Full measurement of one encounter that loses well clear.
+
+    ``pre_roll`` lists the earlier starts tried; long_lead_in.py passes a
+    longer list for the encounters that the main study rejects.
+    """
     idx, p, _ = args
     out = dict(idx=idx, kind=p["kind"], own_kt=p["own_kt"], intr_kt=p["intr_kt"])
     # If the encounter starts inside well clear, or an alert is already on at
     # t = 0, an onset is not observed: start the same encounter earlier.
-    for pre_s in PRE_ROLL_S:
+    for pre_s in pre_roll:
         own, intr = build(p, pre_s)
         t_wc = first_lowc(own, intr)
         if t_wc is None:

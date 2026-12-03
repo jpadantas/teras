@@ -9,3 +9,4 @@
   leave, 2 per minute (rho 0.67): shortest deadline 121 s; T 30 s 65.9%, T 60 s 83.6%, T 90 s 91.1%, T 120 s 94.9%, T 180 s 98.2%, T 300 s 99.8%, T 600 s 100.0%
   leave, 3 per minute (rho 1.00): shortest deadline 394 s; T 30 s 59.9%, T 60 s 75.0%, T 90 s 81.7%, T 120 s 85.6%, T 180 s 89.8%, T 300 s 93.6%, T 600 s 96.5%
   leave, 4 per minute (rho 1.33): shortest deadline none; T 30 s 54.1%, T 60 s 65.4%, T 90 s 69.9%, T 120 s 72.0%, T 180 s 73.8%, T 300 s 74.7%, T 600 s 74.8%
+  idle reviewer, T 30 s, lognormal review time with the same mean: CV 0.3 93.7%, CV 0.45 87.7%, CV 0.6 84.3%, CV 1.0 81.7%

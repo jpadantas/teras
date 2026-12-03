@@ -44,6 +44,7 @@ HCW_INTRUDER=trajair HCW_TRAJAIR_SMOOTH_S=5 HCW_DESIGNS=H45,I45,L45,R45,O45   py
 python studies/human-control-window/eq1_full.py                      # criterion with a spread of response times
 python studies/human-control-window/trajair_tracks.py --summary       # hours, turned tracks, where pattern traffic flies
 python studies/human-control-window/queue_window.py                  # review queue for agents (Sec. 3 of the paper)
+python studies/human-control-window/long_lead_in.py                  # rejected encounters measured with a lead-in of up to 300 s
 ```
 
 ### Real traffic
@@ -96,7 +97,8 @@ sample from seed 2026.
 | `results/intruder_mlp_real.npz`, `predictor_real_results.txt` | the predictor trained on the 2022 KBTP tracks (design R45) and its errors on TrajAir |
 | `results/eq1_results.txt` | the criterion evaluated with lognormal response times instead of one `W_req` |
 | `results/real_traffic_tracks.txt` | tracks, hours, turned and pattern tracks, side, direction, height and distance of the pattern traffic |
-| `results/queue_results.txt` | share of agent requests reviewed before their deadline, M/M/1 with and without requests leaving at the deadline |
+| `results/long_lead_in_results.txt`, `long_lead_in.csv` | the encounters rejected because no onset was observed, measured again with a lead-in of up to 300 s, and the shares with them added |
+| `results/queue_results.txt` | share of agent requests reviewed before their deadline, M/M/1 with and without requests leaving at the deadline, and an idle reviewer with lognormal review times |
 | `figures/fig_control_window.pdf` | (a) one encounter under two alert designs; (b) share of encounters with `W_avail >= W_req`; (c) the same at 10.5 s by closing speed, with 95% intervals |
 | `figures/fig_control_map.pdf` | where control is real or nominal: ownship position at the loss of well clear, for the straight-line, flight-plan and learned alerts |
 
@@ -158,7 +160,9 @@ happens after it.
   clear or with any alert already on, the same encounter is started up to 90 s
   earlier, so that every alert onset is observed. Encounters still censored,
   and those where either aircraft is below 100 ft at the loss of well clear,
-  are rejected and counted in the results.
+  are rejected and counted in the results. `long_lead_in.py` measures the
+  rejected encounters again with a lead-in of up to 300 s and reports the
+  shares with them added.
 
 ## Assumptions
 

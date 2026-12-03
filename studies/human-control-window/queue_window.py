@@ -16,7 +16,8 @@ answer by then acts on its own. Two cases:
           review (M/M/1 with deterministic impatience), simulated
 
 The script reports the share reviewed in time and the shortest deadline T for
-which it reaches 1 - ALPHA.
+which it reaches 1 - ALPHA. For an idle reviewer and a 30 s deadline it also
+gives the share with lognormal review times of the same mean.
 
 Output: results/queue_results.txt
 """
@@ -57,6 +58,13 @@ def share_leave(lam, T, w=W_REQ_S, n=N_REQUESTS, seed=SEED):
     return ok / n
 
 
+def share_idle_lognormal(T, cv, w=W_REQ_S):
+    """Idle reviewer, review time lognormal with mean w and coefficient of variation cv."""
+    sig = math.sqrt(math.log(1.0 + cv * cv))
+    mu = math.log(w) - sig * sig / 2.0
+    return 0.5 * (1.0 + math.erf((math.log(T) - mu) / (sig * math.sqrt(2.0))))
+
+
 def shortest_deadline(f, lam, hi=3000.0):
     if f(lam, hi) < 1 - ALPHA:
         return None
@@ -80,6 +88,8 @@ def main():
             t = shortest_deadline(f, lam)
             tmin = "none" if t is None else f"{t:.0f} s"
             lines.append(f"  {name}, {r} per minute (rho {lam * W_REQ_S:.2f}): shortest deadline {tmin}; {shares}")
+    shares = ", ".join(f"CV {cv} {100 * share_idle_lognormal(30.0, cv):.1f}%" for cv in (0.3, 0.45, 0.6, 1.0))
+    lines.append(f"  idle reviewer, T 30 s, lognormal review time with the same mean: {shares}")
     out = os.path.join(HERE, "results", "queue_results.txt")
     with open(out, "w", encoding="utf8") as fh:
         fh.write("\n".join(lines) + "\n")

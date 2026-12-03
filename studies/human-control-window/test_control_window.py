@@ -145,8 +145,24 @@ def test_queue_numbers_are_quoted():
                            ("leave, 1 per minute", "shortest deadline 79 s"),
                            ("leave, 2 per minute", "shortest deadline 121 s"),
                            ("leave, 3 per minute", "shortest deadline 394 s"),
-                           ("leave, 4 per minute", "shortest deadline none")):
+                           ("leave, 4 per minute", "shortest deadline none"),
+                           ("idle reviewer", "CV 0.3 93.7%"), ("idle reviewer", "CV 1.0 81.7%")):
         assert any(ln.strip().startswith(prefix) and quoted in ln for ln in lines), (prefix, quoted)
+
+
+def test_long_lead_in_numbers_are_quoted():
+    """Values quoted for the encounters the main sample left out (App. A of the paper)."""
+    text = open(os.path.join(HERE, "results", "long_lead_in_results.txt"), encoding="utf8").read()
+    for quoted in ("1214 lose well clear", "50 near the ground, 107 inside well clear, 55 alerted from t = 0, 2 other",
+                   "[censored] 55 encounters: 55 measured", "L45: W_avail median 25.1 s, min 9.4 s; >= 10.5 s in 53/55",
+                   "[inside] 107 encounters: 57 measured, still not observed: inside 31, censored 19",
+                   "L45: W_avail median 10.5 s, min 0.0 s; >= 10.5 s in 30/57",
+                   "L45: W_avail >= 10.5 s in 96.9% (95% CI 95.8-97.8%)",
+                   "L45: W_avail >= 10.5 s in 99.3% (95% CI 98.6-99.7%)",
+                   "L45: W_avail >= 10.5 s in 92.8% (95% CI 91.1-94.1%)",
+                   "main sample (N = 1000): 60 gain, 1 lose", "measured rejected only (N = 112): 0 gain, 29 lose",
+                   "both (N = 1112): 60 gain, 30 lose, exact McNemar p = 0.0021"):
+        assert quoted in text, quoted
 
 
 def test_real_trained_predictor_and_criterion_are_quoted():
